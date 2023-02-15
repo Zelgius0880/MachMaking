@@ -14,8 +14,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
@@ -41,10 +45,14 @@ fun <T> DropDown(
     items: List<T>,
     onItemSelected: (T) -> Unit,
     content: @Composable (T) -> Unit,
-    dropDownContent: @Composable (T) -> Unit = content
+    dropDownContent: @Composable (T) -> Unit = content,
 ) {
     var expanded by remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf(default) }
+
+    if(selectedItem != default) {
+        selectedItem = default
+    }
 
     Box(contentAlignment = Alignment.TopEnd) {
         Row(
@@ -74,6 +82,7 @@ fun <T> DropDown(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = Modifier
+                .heightIn(0.dp, 250.dp)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
             items.forEach {

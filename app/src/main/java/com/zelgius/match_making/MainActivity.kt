@@ -40,6 +40,7 @@ import com.zelgius.match_making.ui.home.Home
 import com.zelgius.match_making.navigation.AddPlayer
 import com.zelgius.match_making.navigation.BottomSheetRoute
 import com.zelgius.match_making.navigation.Route
+import com.zelgius.match_making.ui.match.Match
 import com.zelgius.match_making.ui.theme.MatchMakingTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -100,6 +101,7 @@ class MainActivity : ComponentActivity() {
                         startDestination = Route.Home.name
                     ) {
                         composable(Route.Home.name) { Home(navigator) }
+                        composable(Route.Match.name) { Match(navigator) }
                     }
                 }
 
@@ -122,7 +124,7 @@ class Navigator(
 ) {
 
     fun navigate(route: Route) {
-
+        navController.navigate(route.name)
     }
 
     fun openBottomSheet(route: BottomSheetRoute) {

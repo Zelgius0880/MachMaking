@@ -14,7 +14,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
@@ -38,7 +37,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun getPlayersForCurrentSession(): Flow<PagingData<Player>> {
-        return playerRepository.getForDate(LocalDate.now())
+        return playerRepository.pagingDataForDate(LocalDate.now())
     }
 
     fun linkUserForCurrentSession(player: Player) {

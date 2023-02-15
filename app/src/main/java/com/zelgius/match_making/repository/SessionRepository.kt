@@ -13,6 +13,7 @@ import com.zelgius.match_making.repository.model.toEntity
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -45,13 +46,8 @@ class SessionRepository(private val sessionDao: SessionDao, private val sessionP
         sessionPlayerDao.update(SessionPlayerEntity(playerId = player.id, sessionId = session.id, preference))
     }
 
-    @OptIn(FlowPreview::class)
-    fun getSessionFlow(date: LocalDate): Flow<List<SessionWithPlayers>> {
-        return sessionDao.flowWithDate(date).flatMapMerge { list ->
-            list.firstOrNull()?.let {
-                sessionPlayerDao.flowSessionWithPlayers(list.first().id).map { it.toModel()  }
-            }?: emptyFlow()
-        }
+    fun getSessionFlow(date: LocalDate): Flow<Session> {
+        return sessionDao.flowWithDate(date).map { it.first() }
     }
 
     private fun List<SessionWithPlayersEntity>.toModel(): List<SessionWithPlayers> =

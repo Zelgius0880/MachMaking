@@ -15,3 +15,8 @@ fun Player.toEntity(): PlayerEntity = PlayerEntity(
 enum class PlayerPreference{
     Single, Double, Break, None
 }
+
+data class PlayerWithCount(
+    val player: Player,
+    val count: Int
+)

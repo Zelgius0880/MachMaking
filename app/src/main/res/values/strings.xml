@@ -18,6 +18,7 @@
     <string name="message_player_inserted">Player added</string>
 
     <string name="error_player_exists">The player already exists</string>
+    <string name="error_empty_field">The field is empty</string>
 
     <!-- Content Descriptions-->
     <string name="content_description_add">Add</string>

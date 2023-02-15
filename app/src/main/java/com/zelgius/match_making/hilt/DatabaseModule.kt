@@ -32,4 +32,8 @@ class DatabaseModule {
     @Singleton
     @Provides
     fun sessionPlayerDao(appDatabase: AppDatabase) = appDatabase.sessionPlayerDao()
+
+    @Singleton
+    @Provides
+    fun matchDao(appDatabase: AppDatabase) = appDatabase.matchDao()
 }
