@@ -36,4 +36,10 @@ class DatabaseModule {
     @Singleton
     @Provides
     fun matchDao(appDatabase: AppDatabase) = appDatabase.matchDao()
+    @Singleton
+    @Provides
+    fun teamDao(appDatabase: AppDatabase) = appDatabase.teamDao()
+    @Singleton
+    @Provides
+    fun breakDao(appDatabase: AppDatabase) = appDatabase.breakDao()
 }

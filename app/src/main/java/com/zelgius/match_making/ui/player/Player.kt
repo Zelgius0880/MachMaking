@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.DismissState
 import androidx.compose.material.DismissValue
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.rememberDismissState
@@ -26,29 +27,20 @@ import com.zelgius.match_making.ui.theme.MatchMakingTheme
 @Composable
 fun PlayerItem(
     player: Player,
-    onDelete: (Player) -> Unit = {},
     onPreferenceChanged: (PlayerPreference) -> Unit
 ) {
-    val dismissState = rememberDismissState(confirmStateChange = {
-        if (it == DismissValue.DismissedToStart) onDelete(player)
-        true
-    })
-
-    println(player)
-
-    SwipeItem(dismissState) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = player.name)
-            Spacer(modifier = Modifier.weight(1f))
-            PlayerChoice(default = player.preference, onPreferenceChanged)
-        }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = player.name)
+        Spacer(modifier = Modifier.weight(1f))
+        PlayerChoice(default = player.preference, onPreferenceChanged)
     }
 }
+
 
 @ExperimentalMaterial3Api
 @Composable
@@ -59,7 +51,7 @@ fun PlayerChoice(default: PlayerPreference, onPreferenceChanged: (PlayerPreferen
         PlayerPreference.Double,
         PlayerPreference.Break
     ),
-        onItemSelected = {onPreferenceChanged(it)},
+        onItemSelected = { onPreferenceChanged(it) },
         content = {
             PlayerPreference(it)
         }

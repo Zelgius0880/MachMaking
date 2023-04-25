@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -23,7 +24,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,7 +34,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.emoji2.text.EmojiCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
@@ -55,8 +57,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 @Composable
-fun Home(navigator: Navigator, viewModel: HomeViewModel = hiltViewModel()) {
-    val hasPlayer: Boolean by viewModel.hasPlayers.collectAsState(initial = false)
+fun Home(navigator: Navigator, viewModel: HomeViewModel) {
+    val hasPlayer: Boolean by viewModel.hasPlayers.collectAsStateWithLifecycle(initialValue =false)
     val (snackbarMessageState, setSnackBarState) = remember { mutableStateOf<Message?>(null) } // Just to keep in mind that it exists. Same as using delegates, but possibly more scalable
     var snackBarVisibility by remember {
         mutableStateOf(false)
@@ -68,9 +70,13 @@ fun Home(navigator: Navigator, viewModel: HomeViewModel = hiltViewModel()) {
     }
 
     val players: LazyPagingItems<Player> =
-        viewModel.getPlayersForCurrentSession().collectAsLazyPagingItems()
+        viewModel.playersForCurrentVersion.collectAsLazyPagingItems()
     val remainingPlayers: LazyPagingItems<Player> =
         viewModel.remainingPlayers.collectAsLazyPagingItems()
+
+    LaunchedEffect(null){
+        if(viewModel.hasMatchInProgress()) navigator.navigate(Route.Match)
+    }
 
     Surface {
         Box {
@@ -159,18 +165,19 @@ private fun HomeContent(
         }
 
         Row {
-            Button(onClick = { matchMaking() }, modifier = Modifier.padding(start = 8.dp)) {
-                Text(text = stringResource(id = R.string.match_making))
+            Spacer(modifier = Modifier.weight(1f))
+            Button(onClick = { matchMaking() }, modifier = Modifier.padding(start = 8.dp), enabled = players.itemCount > 0) {
+                Text("${stringResource(id = R.string.match_making)} \uD83C\uDFF8")
             }
             Spacer(modifier = Modifier.weight(1f))
         }
 
         Box(Modifier.fillMaxSize()) {
 
-            PlayerList(players = players) {
+            PlayerList(players = players, onDismiss = onPlayerRemoved) {
                 PlayerItem(it, onPreferenceChanged = { p ->
                     setPlayerPreference(it, p)
-                }, onDelete = onPlayerRemoved)
+                })
             }
 
             FloatingActionButton(
@@ -196,7 +203,7 @@ fun HomeContentPreview() {
             emit(
                 PagingData.from(
                     (1..5).map {
-                        Player(name = "Player $it")
+                        Player(id = it.toLong(), name = "Player $it")
                     },
                     sourceLoadStates = LoadStates(
                         LoadState.NotLoading(false),

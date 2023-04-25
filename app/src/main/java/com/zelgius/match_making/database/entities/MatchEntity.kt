@@ -11,7 +11,7 @@ import androidx.room.PrimaryKey
     foreignKeys = [
         ForeignKey(TeamEntity::class, ["id"], ["team_1_id"]),
         ForeignKey(TeamEntity::class, ["id"], ["team_2_id"]),
-        ForeignKey(TeamEntity::class, ["id"], ["session_id"])
+        ForeignKey(SessionEntity::class, ["id"], ["session_id"])
     ],
     indices = [Index("team_1_id"), Index("team_2_id"), Index("session_id")]
 )
@@ -23,5 +23,6 @@ data class MatchEntity(
     @ColumnInfo(name = "team_2_id")
     val team2Id: Long,
     @ColumnInfo(name = "session_id")
-    val sessionId: Long
+    val sessionId: Long,
+    val finished: Boolean = false
 )

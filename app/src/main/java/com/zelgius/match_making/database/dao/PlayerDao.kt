@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.zelgius.match_making.database.entities.PlayerEntity
 import com.zelgius.match_making.database.entities.PlayerWithCountEntity
+import com.zelgius.match_making.repository.model.Player
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -25,6 +26,9 @@ interface PlayerDao {
     @Query("SELECT * FROM Player")
     fun pagingSourceAll(): PagingSource<Int, PlayerEntity>
 
+    @Query("SELECT * FROM Player WHERE id = :id")
+    suspend fun get(id: Long): PlayerEntity
+
 
     @Query(
         """
@@ -42,7 +46,8 @@ interface PlayerDao {
             LEFT JOIN  Session s ON s.date = :date
             LEFT JOIN Session_Player sp ON sp.player_id = Player.id  AND sp.session_id = s.id
             WHERE sp.player_id IS NULL OR s.id  IS NULL 
-        """
+            ORDER BY Player.name
+    """
     )
     fun pagingSourceRemainingForSessionDatePagingSource(date: LocalDate): PagingSource<Int, PlayerEntity>
 
@@ -61,7 +66,9 @@ interface PlayerDao {
         """SELECT  Player.id, Player.name, Player.deleted, sp.preference FROM Player 
             JOIN Session_Player sp ON sp.player_id = Player.id 
             JOIN Session s ON sp.session_id = s.id 
-            WHERE s.date = :date"""
+            WHERE s.date = :date
+            ORDER BY Player.name
+        """
     )
     fun pagingSourceWithDate(date: LocalDate): PagingSource<Int, PlayerEntity>
 

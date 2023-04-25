@@ -32,6 +32,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.google.accompanist.navigation.animation.AnimatedNavHost
 import com.google.accompanist.navigation.animation.composable
@@ -40,7 +41,9 @@ import com.zelgius.match_making.ui.home.Home
 import com.zelgius.match_making.navigation.AddPlayer
 import com.zelgius.match_making.navigation.BottomSheetRoute
 import com.zelgius.match_making.navigation.Route
+import com.zelgius.match_making.ui.home.HomeViewModel
 import com.zelgius.match_making.ui.match.Match
+import com.zelgius.match_making.ui.match.MatchViewModel
 import com.zelgius.match_making.ui.theme.MatchMakingTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -100,8 +103,14 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         startDestination = Route.Home.name
                     ) {
-                        composable(Route.Home.name) { Home(navigator) }
-                        composable(Route.Match.name) { Match(navigator) }
+                        composable(Route.Home.name) {
+                            val viewModel:HomeViewModel = hiltViewModel()
+                            Home(navigator, viewModel)
+                        }
+                        composable(Route.Match.name) {
+                            val viewModel: MatchViewModel = hiltViewModel()
+                            Match(navigator, viewModel)
+                        }
                     }
                 }
 
@@ -123,8 +132,10 @@ class Navigator(
     private val openBottomSheetListener: (BottomSheetRoute?) -> Unit
 ) {
 
-    fun navigate(route: Route) {
-        navController.navigate(route.name)
+    fun navigate(route: Route, clearStack: Boolean = false) {
+        navController.navigate(route.name)  {
+            if(clearStack) popUpTo(0)
+        }
     }
 
     fun openBottomSheet(route: BottomSheetRoute) {

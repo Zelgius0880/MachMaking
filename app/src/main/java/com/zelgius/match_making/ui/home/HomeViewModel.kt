@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.zelgius.match_making.R
+import com.zelgius.match_making.repository.MatchRepository
 import com.zelgius.match_making.repository.PlayerRepository
 import com.zelgius.match_making.repository.SessionRepository
 import com.zelgius.match_making.repository.model.Player
@@ -14,6 +15,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
@@ -21,23 +24,29 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val playerRepository: PlayerRepository,
-    private val sessionRepository: SessionRepository
+    private val sessionRepository: SessionRepository,
+    private val matchRepository: MatchRepository
 ) : ViewModel() {
     val remainingPlayers = playerRepository.remainingPlayersForDate(LocalDate.now()).cachedIn(viewModelScope)
 
+    val playersForCurrentVersion =  playerRepository.pagingDataForDate(LocalDate.now())
+
     val hasPlayers = playerRepository.remainsPlayersForDate(LocalDate.now())
+        .distinctUntilChanged()
 
     private val _message = MutableSharedFlow<Message>()
     val message = _message.asSharedFlow()
 
+    suspend fun hasMatchInProgress(): Boolean {
+        return sessionRepository.currentSession()?.let {
+            matchRepository.getCurrentMatchForSession(it).isNotEmpty()
+        }?: false
+
+    }
     fun setPreference(player: Player, preference: PlayerPreference) {
         viewModelScope.launch {
             sessionRepository.updatePreference(LocalDate.now(), player, preference)
         }
-    }
-
-    fun getPlayersForCurrentSession(): Flow<PagingData<Player>> {
-        return playerRepository.pagingDataForDate(LocalDate.now())
     }
 
     fun linkUserForCurrentSession(player: Player) {

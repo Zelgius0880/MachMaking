@@ -1,7 +1,16 @@
 package com.zelgius.match_making.hilt
 
 import android.app.Application
+import androidx.emoji2.bundled.BundledEmojiCompatConfig
+import androidx.emoji2.text.EmojiCompat
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class App : Application()
+class App : Application() {
+
+    override fun onCreate() {
+        super.onCreate()
+        val config = BundledEmojiCompatConfig(this)
+        EmojiCompat.init(config)
+    }
+}

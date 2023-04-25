@@ -35,6 +35,9 @@ class SessionRepository(private val sessionDao: SessionDao, private val sessionP
         return link(session, *players)
     }
 
+    suspend fun currentSession(date: LocalDate = LocalDate.now()): Session?
+    = sessionDao.getWithDate(date).firstOrNull()
+
     suspend fun unlink(date: LocalDate, vararg players: Player) {
         val session = sessionDao.getWithDate(date).firstOrNull() ?: Session(date = date)
         sessionPlayerDao.unlinkPlayers(session.toEntity(), *players.map { it.toEntity() }.toTypedArray())

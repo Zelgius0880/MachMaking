@@ -1,16 +1,34 @@
 package com.zelgius.match_making.ui.match
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.with
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -18,39 +36,144 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zelgius.match_making.Navigator
+import com.zelgius.match_making.R
+import com.zelgius.match_making.navigation.Route
 import com.zelgius.match_making.repository.model.Player
+import com.zelgius.match_making.repository.model.Team
 import com.zelgius.match_making.ui.DropDown
+import com.zelgius.match_making.ui.GradientDivider
+import com.zelgius.match_making.ui.applyIf
 import com.zelgius.match_making.ui.border
 import com.zelgius.match_making.ui.dashedBorder
+import com.zelgius.match_making.ui.theme.Green800
 import com.zelgius.match_making.ui.theme.MatchMakingTheme
+import kotlinx.coroutines.flow.map
 
 @Composable
-fun Match(navigator: Navigator, viewModel: MatchViewModel = hiltViewModel()) {
-    val allPlayers by viewModel.allPlayers.collectAsState(initial = emptyList())
-    val field1 by viewModel.field1.collectAsState(initial = List(4) { null })
-    val field2 by viewModel.field2.collectAsState(initial = List(4) { null })
-    val breaks by viewModel.breaks.collectAsState(initial = emptyList())
+fun Match(navigator: Navigator, viewModel: MatchViewModel) {
+    val allPlayers by viewModel.allPlayers.collectAsStateWithLifecycle(initialValue = emptyList())
+    val field1 by viewModel.field1.collectAsStateWithLifecycle(initialValue = List(4) { null })
+    val field2 by viewModel.field2.collectAsStateWithLifecycle(initialValue = List(4) { null })
+    val breaks by viewModel.breaks.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    MatchContent(field1 = field1, field2 = field2, breaks, allPlayers = allPlayers)
+    val editable by viewModel.editable.collectAsStateWithLifecycle(initialValue = true)
+
+    MatchContent(
+        field1 = field1, field2 = field2, breaks, allPlayers = allPlayers,
+        onPlayerChanged = { player, position ->
+            viewModel.setPlayerPosition(player, position)
+        },
+        onMatchValidated = {
+            if (editable) {
+                viewModel.saveCurrentMatch()
+            } else {
+                viewModel.finishMatches()
+                navigator.navigate(Route.Home)
+            }
+        },
+        onTeamWin = {
+          viewModel.setWinner(it)
+        },
+        editable = editable
+    )
+
+    BackHandler(enabled = !editable) {
+        // Nothing to do
+    }
 }
 
 
+@OptIn(ExperimentalFoundationApi::class, ExperimentalAnimationApi::class)
 @Composable
-private fun MatchContent(field1: List<Player?>, field2: List<Player?>, breaks: List<Player>, allPlayers: List<Player>) {
-    Surface(modifier = Modifier.fillMaxSize()) {
-        Column {
-            Field(players = field1, allPlayers = allPlayers, modifier = Modifier.padding(8.dp))
-            Field(players = field2, allPlayers = allPlayers, modifier = Modifier.padding(8.dp))
+private fun MatchContent(
+    field1: List<Player?>,
+    field2: List<Player?>,
+    breaks: List<Player>,
+    allPlayers: List<Player>,
+    editable: Boolean = true,
+    onPlayerChanged: (Player?, position: Int) -> Unit = { _, _ -> },
+    onTeamWin: (Team) -> Unit = {},
+    onMatchValidated: () -> Unit = {},
+) {
+    Surface {
+        Column(horizontalAlignment = Alignment.End) {
+            Field(
+                players = field1,
+                allPlayers = allPlayers,
+                editable = editable,
+                modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp),
+                onTeamWin = if(field1.all{it == null}) null else onTeamWin,
+                onPlayerChanged =onPlayerChanged
+            )
 
-            LazyColumn {
-                items(breaks) {
-                    Text(it.name)
+            Field(
+                players = field2,
+                allPlayers = allPlayers,
+                editable = editable,
+                modifier = Modifier.padding(top = 24.dp, start = 8.dp, end = 8.dp),
+                onTeamWin = if(field2.all{it == null}) null else onTeamWin,
+                onPlayerChanged ={ player, position ->
+                    onPlayerChanged(player, position + 4)
+                }
+            )
+
+            Button(
+                onClick = onMatchValidated, modifier = Modifier
+                    .padding(end = 8.dp, top = 8.dp)
+            ) {
+                AnimatedContent(
+                    targetState = editable,
+                    transitionSpec = {
+                        if (targetState) {
+                            slideInHorizontally { width -> width } + fadeIn() with
+                                    slideOutHorizontally { width -> -width } + fadeOut()
+                        } else {
+                            slideInHorizontally { width -> -width } + fadeIn() with
+                                    slideOutHorizontally { width -> width } + fadeOut()
+                        }.using(
+                            SizeTransform(clip = false)
+                        )
+                    }
+                ) { editable ->
+                    Text(
+                        text = if (editable) stringResource(id = R.string.go) else stringResource(
+                            id = R.string.end_match
+                        )
+                    )
+                }
+            }
+
+            LazyColumn(
+                modifier = Modifier
+                    .padding(8.dp)
+                    .fillMaxHeight()
+            ) {
+                stickyHeader {
+                    Column {
+                        Text(stringResource(id = R.string.breaks))
+                        GradientDivider()
+                    }
+                }
+                items(breaks, key = { it.id }) {
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .animateItemPlacement()
+                    ) {
+                        Text(it.name)
+                    }
                 }
             }
         }
@@ -63,22 +186,54 @@ private fun Field(
     allPlayers: List<Player>,
     modifier: Modifier = Modifier,
     editable: Boolean = true,
-    onPlayerChanged: (Player?, position: Int) -> Unit = { _, _ -> }
+    onPlayerChanged: (Player?, position: Int) -> Unit = { _, _ -> },
+    onTeamWin: ((Team) -> Unit)? = null
 ) {
+    var field1Selected by remember {
+        mutableStateOf<Boolean?>(null)
+    }
+
+    var field2Selected by remember {
+        mutableStateOf<Boolean?>(null)
+    }
+
+    val onField1Clicked =  {
+        field1Selected = true
+        field2Selected = false
+
+        val (player1, player2) = players.subList(0, 2)
+        if (player1 != null)
+            onTeamWin?.invoke(Team(player1 = player1, player2 = player2))
+    }
+
     Row(modifier) {
         FieldPart(
             isRightPart = false,
             players = players.subList(0, 2),
             allPlayers = listOf(null) + allPlayers,
             editable,
-            onPlayerChanged
+            field1Selected,
+            onPlayerChanged = onPlayerChanged,
+            onClicked = if(onTeamWin == null) null else onField1Clicked
         )
+
+        val onField2Clicked =  {
+            field1Selected = false
+            field2Selected = true
+
+            val (player1, player2) = players.subList(2, players.size)
+            if (player1 != null)
+                onTeamWin?.invoke(Team(player1 = player1, player2 = player2))
+        }
+
         FieldPart(
             isRightPart = true,
             players = players.subList(2, players.size),
             allPlayers = listOf(null) + allPlayers,
             editable,
-            onPlayerChanged = { player, position -> onPlayerChanged(player, position + 2) }
+            field2Selected,
+            onPlayerChanged = { player, position -> onPlayerChanged.invoke(player, position + 2) },
+            onClicked = if(onTeamWin == null) null else onField2Clicked
         )
     }
 }
@@ -89,10 +244,26 @@ private fun RowScope.FieldPart(
     players: List<Player?>,
     allPlayers: List<Player?>,
     editable: Boolean = true,
-    onPlayerChanged: (Player?, position: Int) -> Unit = { _, _ -> }
+    selected: Boolean? = null,
+    onPlayerChanged: ((Player?, position: Int) -> Unit) = {_,_ ->},
+    onClicked: (() -> Unit)? = null
 ) {
+    val transition = updateTransition(selected, label = "selected state")
+    val backgroundColor by transition.animateColor(label = "background color") { isSelected ->
+        if (isSelected == true) Green800 else Color.Transparent
+    }
+
+    val alpha: Float by animateFloatAsState(targetValue = if (selected != false) 1f else 0.5f)
+
+    var clickable by remember {
+        mutableStateOf(onClicked != null)
+    }
+    clickable = onClicked != null && !editable
+
     Box(
         Modifier
+            .background(backgroundColor)
+            .alpha(alpha)
             .border(
                 left = if (isRightPart) 0.dp else 2.dp,
                 right = if (isRightPart) 2.dp else 0.dp,
@@ -106,17 +277,24 @@ private fun RowScope.FieldPart(
                 color = MaterialTheme.colorScheme.onSurface
             )
             .weight(1f)
-            .aspectRatio(5 / 4f, true), contentAlignment = Alignment.Center
+            .aspectRatio(5 / 4f, true)
+            .applyIf(!editable) {
+                clickable(enabled = clickable) {
+                    onClicked?.invoke()
+                }
+            }, contentAlignment = Alignment.Center
     ) {
 
         Column {
             players.forEachIndexed { index, p ->
-                Box(modifier = Modifier
-                    .fillMaxHeight()
-                    .weight(1f), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .weight(1f), contentAlignment = Alignment.Center
+                ) {
                     PlayerCell(
                         player = p,
-                        allPlayers = allPlayers,
+                        allPlayers = allPlayers.filter { it != p },
                         editable = editable,
                         onPlayerSelected = {
                             onPlayerChanged(it, index)
@@ -170,11 +348,11 @@ fun FieldPreview() {
 @Preview
 fun MatchContentPreview() {
     val players = (1..6).map {
-        Player(name = "Player $it")
+        Player(id = it.toLong(), name = "Player $it")
     }
     MatchMakingTheme {
-        MatchContent(players.subList(0,2), players.subList(2,players.size), (1..6).map {
-            Player(name = "Breaks $it")
+        MatchContent(players.subList(0, 2), players.subList(2, players.size), (7..11).map {
+            Player(id = it.toLong(), name = "Breaks $it")
         }, players)
 
     }

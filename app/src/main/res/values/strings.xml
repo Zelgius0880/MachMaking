@@ -9,11 +9,15 @@
     <string name="player_preference_break">Break</string>
     <string name="player_preference_none">Nevermind</string>
 
+    <string name="go">Go</string>
+    <string name="end_match">End match</string>
+
     <string name="match_making">Match making</string>
 
     <string name="no_player">No player</string>
 
     <string name="add">Add</string>
+    <string name="breaks">Break</string>
 
     <string name="message_player_inserted">Player added</string>
 
