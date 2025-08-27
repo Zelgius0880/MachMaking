@@ -2,7 +2,7 @@ package com.zelgius.match_making.hilt
 
 import android.content.Context
 import androidx.room.Room
-import com.zelgius.match_making.database.AppDatabase
+import com.zelgius.match_making.data.AppDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

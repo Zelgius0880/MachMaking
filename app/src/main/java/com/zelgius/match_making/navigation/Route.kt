@@ -5,5 +5,6 @@ sealed class Route(val name: String){
 
     object Home : Route("home")
     object Match : Route("match")
+    object Settings : Route("settings")
 }
 

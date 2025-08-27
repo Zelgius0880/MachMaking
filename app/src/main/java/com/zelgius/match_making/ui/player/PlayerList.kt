@@ -8,12 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.material.DismissState
-import androidx.compose.material.DismissValue
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.rememberDismissState
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,12 +21,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.items
+import androidx.paging.compose.itemKey
 import com.zelgius.match_making.R
-import com.zelgius.match_making.repository.model.Player
+import com.zelgius.match_making.data.repository.model.Player
 import com.zelgius.match_making.ui.SwipeItem
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterialApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PlayerList(
     players: LazyPagingItems<Player>,
@@ -46,20 +45,21 @@ fun PlayerList(
         }
 
         AnimatedVisibility(visible = isLoading, Modifier.align(Alignment.Center)) {
-            CircularProgressIndicator()
+            CircularWavyProgressIndicator()
         }
 
         LazyColumn(modifier.fillMaxSize()) {
-            items(players, key = { item -> item.id }) { p ->
+            items(
+                players.itemCount,
+                key = players.itemKey { it.id }) { index ->
+                val p = players[index]
                 if (onDismiss != null) {
-                    val dismissState = rememberDismissState(confirmStateChange = {
-                        if (it == DismissValue.DismissedToStart) p?.let {
-                            onDismiss.invoke(p)
+                    SwipeItem(onDismiss = {
+                        if (it == SwipeToDismissBoxValue.EndToStart && p != null) {
+                            onDismiss(p)
                         }
-                        true
-                    })
 
-                    SwipeItem(dismissState) {
+                    }, modifier = Modifier.animateItem()) {
                         Cell(p, items)
                     }
                 } else Cell(p, items)
@@ -74,11 +74,15 @@ private fun LazyItemScope.Cell(
     p: Player?,
     items: @Composable() (LazyItemScope.(Player) -> Unit)
 ) {
-    Column(Modifier.animateItemPlacement()) {
+    Column(Modifier.animateItem()) {
         p?.let {
             items(it)
         }
 
-        Divider(Modifier.padding(horizontal = 16.dp))
+        HorizontalDivider(
+            Modifier.padding(horizontal = 16.dp),
+            DividerDefaults.Thickness,
+            DividerDefaults.color
+        )
     }
 }

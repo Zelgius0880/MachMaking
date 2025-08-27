@@ -1,8 +1,7 @@
 package com.zelgius.match_making
 
-import com.zelgius.match_making.database.entities.PlayerEntity
-import com.zelgius.match_making.database.entities.SessionEntity
-import com.zelgius.match_making.database.entities.SessionPlayerEntity
+import com.zelgius.match_making.data.entities.PlayerEntity
+import com.zelgius.match_making.data.entities.SessionEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert

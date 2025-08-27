@@ -3,20 +3,20 @@ package com.zelgius.match_making.ui.home
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
 import com.zelgius.match_making.R
-import com.zelgius.match_making.repository.MatchRepository
-import com.zelgius.match_making.repository.PlayerRepository
-import com.zelgius.match_making.repository.SessionRepository
-import com.zelgius.match_making.repository.model.Player
-import com.zelgius.match_making.repository.model.PlayerPreference
+import com.zelgius.match_making.data.repository.MatchRepository
+import com.zelgius.match_making.data.repository.PlayerRepository
+import com.zelgius.match_making.data.repository.SessionRepository
+import com.zelgius.match_making.data.repository.model.Player
+import com.zelgius.match_making.data.repository.model.PlayerPreference
+import com.zelgius.match_making.domain.generation.GenerateAvatarUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
@@ -25,9 +25,12 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val playerRepository: PlayerRepository,
     private val sessionRepository: SessionRepository,
-    private val matchRepository: MatchRepository
+    private val matchRepository: MatchRepository,
+    private val generateAvatarUseCase: GenerateAvatarUseCase
 ) : ViewModel() {
-    val remainingPlayers = playerRepository.remainingPlayersForDate(LocalDate.now()).cachedIn(viewModelScope)
+    val remainingPlayers = playerRepository.remainingPlayersForDate(LocalDate.now()).map {
+        it.filter { p -> !p.deleted }
+    }.cachedIn(viewModelScope)
 
     val playersForCurrentVersion =  playerRepository.pagingDataForDate(LocalDate.now())
 
@@ -36,6 +39,12 @@ class HomeViewModel @Inject constructor(
 
     private val _message = MutableSharedFlow<Message>()
     val message = _message.asSharedFlow()
+
+    fun init() {
+        viewModelScope.launch {
+            generateAvatarUseCase.execute()
+        }
+    }
 
     suspend fun hasMatchInProgress(): Boolean {
         return sessionRepository.currentSession()?.let {

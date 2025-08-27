@@ -4,10 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.DismissState
-import androidx.compose.material.DismissValue
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.rememberDismissState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,13 +13,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zelgius.match_making.R
-import com.zelgius.match_making.repository.model.Player
-import com.zelgius.match_making.repository.model.PlayerPreference
+import com.zelgius.match_making.data.repository.model.Player
+import com.zelgius.match_making.data.repository.model.PlayerPreference
+import com.zelgius.match_making.ui.AvatarIcon
 import com.zelgius.match_making.ui.DropDown
-import com.zelgius.match_making.ui.SwipeItem
 import com.zelgius.match_making.ui.theme.MatchMakingTheme
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerItem(
     player: Player,
@@ -35,7 +31,8 @@ fun PlayerItem(
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = player.name)
+        AvatarIcon(player)
+        Text(text = player.name, modifier = Modifier.padding(horizontal = 8.dp))
         Spacer(modifier = Modifier.weight(1f))
         PlayerChoice(default = player.preference, onPreferenceChanged)
     }

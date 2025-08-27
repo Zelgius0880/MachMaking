@@ -2,7 +2,7 @@ package com.zelgius.match_making.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.paging.compose.LazyPagingItems
-import com.zelgius.match_making.repository.model.Player
+import com.zelgius.match_making.data.repository.model.Player
 import com.zelgius.match_making.ui.player.AddPlayer
 import com.zelgius.match_making.ui.player.SelectPlayer
 

@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -34,8 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.emoji2.text.EmojiCompat
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
@@ -47,8 +44,8 @@ import com.zelgius.match_making.R
 import com.zelgius.match_making.navigation.AddPlayer
 import com.zelgius.match_making.navigation.Route
 import com.zelgius.match_making.navigation.SelectPlayer
-import com.zelgius.match_making.repository.model.Player
-import com.zelgius.match_making.repository.model.PlayerPreference
+import com.zelgius.match_making.data.repository.model.Player
+import com.zelgius.match_making.data.repository.model.PlayerPreference
 import com.zelgius.match_making.ui.player.PlayerItem
 import com.zelgius.match_making.ui.player.PlayerList
 import com.zelgius.match_making.ui.theme.MatchMakingTheme
@@ -73,6 +70,10 @@ fun Home(navigator: Navigator, viewModel: HomeViewModel) {
         viewModel.playersForCurrentVersion.collectAsLazyPagingItems()
     val remainingPlayers: LazyPagingItems<Player> =
         viewModel.remainingPlayers.collectAsLazyPagingItems()
+
+    LaunchedEffect(Unit) {
+        viewModel.init()
+    }
 
     LaunchedEffect(null){
         if(viewModel.hasMatchInProgress()) navigator.navigate(Route.Match)
@@ -104,6 +105,9 @@ fun Home(navigator: Navigator, viewModel: HomeViewModel) {
                 },
                 matchMaking = {
                     navigator.navigate(Route.Match)
+                },
+                settings = {
+                    navigator.navigate(Route.Settings)
                 }
             )
 
@@ -153,11 +157,12 @@ private fun HomeContent(
     onAddClicked: () -> Unit = {},
     onPlayerRemoved: (Player) -> Unit = {},
     setPlayerPreference: (Player, PlayerPreference) -> Unit = { _, _ -> },
-    matchMaking: () -> Unit = {}
+    matchMaking: () -> Unit = {},
+    settings: () -> Unit = {}
 ) {
     Column(horizontalAlignment = Alignment.End) {
 
-        IconButton(onClick = { /*TODO*/ }) {
+        IconButton(onClick = { settings() }) {
             Icon(
                 Icons.TwoTone.Settings,
                 contentDescription = stringResource(id = R.string.content_description_settings)

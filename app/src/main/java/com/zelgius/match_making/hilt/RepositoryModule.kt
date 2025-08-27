@@ -1,14 +1,14 @@
 package com.zelgius.match_making.hilt
 
-import com.zelgius.match_making.database.dao.BreakDao
-import com.zelgius.match_making.database.dao.MatchDao
-import com.zelgius.match_making.database.dao.PlayerDao
-import com.zelgius.match_making.database.dao.SessionDao
-import com.zelgius.match_making.database.dao.SessionPlayerDao
-import com.zelgius.match_making.database.dao.TeamDao
-import com.zelgius.match_making.repository.PlayerRepository
-import com.zelgius.match_making.repository.SessionRepository
-import com.zelgius.match_making.repository.MatchRepository
+import com.zelgius.match_making.data.dao.BreakDao
+import com.zelgius.match_making.data.dao.MatchDao
+import com.zelgius.match_making.data.dao.PlayerDao
+import com.zelgius.match_making.data.dao.SessionDao
+import com.zelgius.match_making.data.dao.SessionPlayerDao
+import com.zelgius.match_making.data.dao.TeamDao
+import com.zelgius.match_making.data.repository.PlayerRepository
+import com.zelgius.match_making.data.repository.SessionRepository
+import com.zelgius.match_making.data.repository.MatchRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

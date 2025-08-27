@@ -1,6 +1,7 @@
 package com.zelgius.match_making.ui.player
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -11,12 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import com.zelgius.match_making.R
-import com.zelgius.match_making.repository.model.Player
+import com.zelgius.match_making.data.repository.model.Player
+import com.zelgius.match_making.ui.AvatarIcon
 import com.zelgius.match_making.ui.BottomSheet
-import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun SelectPlayer(
@@ -33,12 +33,16 @@ fun SelectPlayer(
         }
     ) {
         PlayerList(players = players, modifier = Modifier.heightIn(0.dp, 150.dp)) {
-            Text(text = it.name, modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onPlayerSelected(it) }
-                .padding(8.dp)
+            Row {
+                AvatarIcon(player = it)
+                Text(
+                    text = it.name, modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onPlayerSelected(it) }
+                        .padding(8.dp)
 
-            )
+                )
+            }
         }
     }
 }
