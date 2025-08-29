@@ -71,10 +71,6 @@ fun Home(navigator: Navigator, viewModel: HomeViewModel) {
     val remainingPlayers: LazyPagingItems<Player> =
         viewModel.remainingPlayers.collectAsLazyPagingItems()
 
-    LaunchedEffect(Unit) {
-        viewModel.init()
-    }
-
     LaunchedEffect(null){
         if(viewModel.hasMatchInProgress()) navigator.navigate(Route.Match)
     }

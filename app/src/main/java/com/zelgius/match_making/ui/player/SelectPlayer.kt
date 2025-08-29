@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import com.zelgius.match_making.R
 import com.zelgius.match_making.data.repository.model.Player
-import com.zelgius.match_making.ui.AvatarIcon
+import com.zelgius.match_making.ui.avatar.AvatarIcon
 import com.zelgius.match_making.ui.BottomSheet
 
 @Composable

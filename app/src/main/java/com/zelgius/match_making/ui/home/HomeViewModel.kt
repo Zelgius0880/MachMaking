@@ -11,6 +11,7 @@ import com.zelgius.match_making.data.repository.PlayerRepository
 import com.zelgius.match_making.data.repository.SessionRepository
 import com.zelgius.match_making.data.repository.model.Player
 import com.zelgius.match_making.data.repository.model.PlayerPreference
+import com.zelgius.match_making.domain.generation.Avatar
 import com.zelgius.match_making.domain.generation.GenerateAvatarUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,7 +27,7 @@ class HomeViewModel @Inject constructor(
     private val playerRepository: PlayerRepository,
     private val sessionRepository: SessionRepository,
     private val matchRepository: MatchRepository,
-    private val generateAvatarUseCase: GenerateAvatarUseCase
+    private val generateAvatarUseCase: GenerateAvatarUseCase,
 ) : ViewModel() {
     val remainingPlayers = playerRepository.remainingPlayersForDate(LocalDate.now()).map {
         it.filter { p -> !p.deleted }
@@ -39,12 +40,6 @@ class HomeViewModel @Inject constructor(
 
     private val _message = MutableSharedFlow<Message>()
     val message = _message.asSharedFlow()
-
-    fun init() {
-        viewModelScope.launch {
-            generateAvatarUseCase.execute()
-        }
-    }
 
     suspend fun hasMatchInProgress(): Boolean {
         return sessionRepository.currentSession()?.let {
@@ -77,8 +72,10 @@ class HomeViewModel @Inject constructor(
             else {
                 playerRepository.insert(Player(name = name)).also {
                     sessionRepository.link(LocalDate.now(), it)
+                    generateAvatarUseCase.execute(Avatar.entries.random(), it)
                 }
                 _message.emit(Success(R.string.message_player_inserted))
+
             }
         }
     }

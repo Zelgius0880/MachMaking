@@ -20,20 +20,23 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,21 +49,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zelgius.match_making.Navigator
 import com.zelgius.match_making.R
 import com.zelgius.match_making.navigation.Route
 import com.zelgius.match_making.data.repository.model.Player
 import com.zelgius.match_making.data.repository.model.Team
-import com.zelgius.match_making.ui.AvatarIcon
+import com.zelgius.match_making.ui.avatar.AvatarIcon
 import com.zelgius.match_making.ui.DropDown
 import com.zelgius.match_making.ui.GradientDivider
 import com.zelgius.match_making.ui.applyIf
+import com.zelgius.match_making.ui.avatar.AvatarImage
+import com.zelgius.match_making.ui.avatar.AvatarImageDefaults
 import com.zelgius.match_making.ui.border
 import com.zelgius.match_making.ui.dashedBorder
 import com.zelgius.match_making.ui.theme.Green800
@@ -287,7 +296,7 @@ private fun RowScope.FieldPart(
             }, contentAlignment = Alignment.Center
     ) {
 
-        Column {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             players.forEachIndexed { index, p ->
                 Box(
                     modifier = Modifier
@@ -298,9 +307,30 @@ private fun RowScope.FieldPart(
                         player = p,
                         allPlayers = allPlayers.filter { it != p },
                         editable = editable,
+                        firstPlayer = index == 0,
+                        isRightPart = isRightPart,
                         onPlayerSelected = {
                             onPlayerChanged(it, index)
                         }
+                    )
+                }
+
+                if (index != players.lastIndex) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(
+                                if(!isRightPart)
+                                Brush.horizontalGradient(
+                                    .5f to Color.Transparent,
+                                    1f to MaterialTheme.colorScheme.onBackground,
+                                )
+                                else Brush.horizontalGradient(
+                                    0f to MaterialTheme.colorScheme.onBackground,
+                                    0.5f to Color.Transparent,
+                                )
+                            )
                     )
                 }
             }
@@ -329,6 +359,8 @@ private fun RowScope.FieldPart(
 @Composable
 private fun PlayerCell(
     player: Player?,
+    firstPlayer: Boolean = false,
+    isRightPart: Boolean,
     allPlayers: List<Player?>,
     editable: Boolean,
     onPlayerSelected: (Player?) -> Unit
@@ -352,11 +384,57 @@ private fun PlayerCell(
                 }
             })
     } else {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        ConstraintLayout(Modifier.fillMaxSize()) {
+            val (image, name) = createRefs()
+
             if (player != null) {
-                AvatarIcon(player = player, size = 32.dp, modifier = Modifier.padding(end = 8.dp))
+                AvatarImage(
+                    gradientColors = if (isRightPart) AvatarImageDefaults.gradientColors.reversed() else AvatarImageDefaults.gradientColors,
+                    player = player,
+                    modifier = Modifier.constrainAs(image) {
+                        top.linkTo(parent.top, if (firstPlayer) 2.dp else 0.dp)
+                        bottom.linkTo(parent.bottom, if (!firstPlayer) 2.dp else 0.dp)
+
+                        if (!isRightPart)
+                            start.linkTo(parent.start, 2.dp)
+                        else
+                            end.linkTo(parent.end, 2.dp)
+
+                        height = Dimension.fillToConstraints
+                        width = Dimension.ratio("1:1")
+                    },
+                )
             }
-            Text(text = player?.name ?: "---")
+            Text(
+                text = player?.name ?: "---",
+                textAlign = when {
+                    player == null -> TextAlign.Center
+                    isRightPart -> TextAlign.End
+                    else -> TextAlign.Start
+                },
+                modifier = Modifier
+                    .constrainAs(name) {
+                        top.linkTo(parent.top, 8.dp)
+                        bottom.linkTo(parent.bottom, 8.dp)
+
+                        if (player != null) {
+                            if (isRightPart) {
+                                start.linkTo(parent.start)
+                                end.linkTo(image.start, 8.dp)
+                            } else {
+                                start.linkTo(image.end, 8.dp)
+                                end.linkTo(parent.end)
+                            }
+                        } else {
+                            start.linkTo(parent.start)
+                            end.linkTo(parent.end)
+                        }
+
+                        height = Dimension.wrapContent
+
+                        width = Dimension.fillToConstraints
+                    }
+            )
         }
     }
 }

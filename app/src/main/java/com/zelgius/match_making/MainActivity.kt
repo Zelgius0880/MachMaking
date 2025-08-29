@@ -3,6 +3,7 @@ package com.zelgius.match_making
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,10 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.zelgius.match_making.domain.generation.GenerateAvatarUseCase
 import com.zelgius.match_making.navigation.BottomSheetRoute
 import com.zelgius.match_making.navigation.Route
 import com.zelgius.match_making.ui.home.Home
@@ -40,6 +45,8 @@ import com.zelgius.match_making.ui.settings.Settings
 import com.zelgius.match_making.ui.settings.SettingsViewModel
 import com.zelgius.match_making.ui.theme.MatchMakingTheme
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.lifecycle.HiltViewModel
+import jakarta.inject.Inject
 import kotlinx.coroutines.launch
 
 @OptIn(
@@ -47,9 +54,13 @@ import kotlinx.coroutines.launch
 )
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    val viewModel: MainActivityViewModel by viewModels()
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        viewModel.init()
         setContent {
             var showBottomSheet by remember {
                 mutableStateOf(false)
@@ -134,6 +145,18 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
+        }
+    }
+
+
+    @HiltViewModel
+    class MainActivityViewModel @Inject constructor(
+        private val generateAvatarUseCase: GenerateAvatarUseCase,
+    ) : ViewModel() {
+        fun init() {
+            viewModelScope.launch {
+                generateAvatarUseCase.execute()
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.zelgius.match_making.ui.player
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.zelgius.match_making.R
 import com.zelgius.match_making.data.repository.model.Player
 import com.zelgius.match_making.data.repository.model.PlayerPreference
-import com.zelgius.match_making.ui.AvatarIcon
+import com.zelgius.match_making.ui.avatar.AvatarIcon
 import com.zelgius.match_making.ui.DropDown
 import com.zelgius.match_making.ui.theme.MatchMakingTheme
 
@@ -23,10 +24,12 @@ import com.zelgius.match_making.ui.theme.MatchMakingTheme
 @Composable
 fun PlayerItem(
     player: Player,
-    onPreferenceChanged: (PlayerPreference) -> Unit
+    onClick: ((Player) -> Unit )? = null,
+    onPreferenceChanged: (PlayerPreference) -> Unit,
 ) {
     Row(
         Modifier
+            .clickable(enabled = onClick != null, onClick = {onClick?.invoke(player)})
             .fillMaxWidth()
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically

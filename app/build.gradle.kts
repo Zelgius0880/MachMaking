@@ -102,6 +102,7 @@ dependencies {
     // Kotlin Serialization
     implementation(libs.kotlinx.serialization.json) // Or: "org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3"
 
+    implementation(libs.androidx.constraintlayout.compose)
     // OkHttp (Retrofit includes a transitive dependency on OkHttp,
     // but you might want to add it explicitly for BOM or specific features like logging)
     implementation(platform(libs.okhttp.bom)) // Or: "com.squareup.okhttp3:okhttp-bom:4.12.0"

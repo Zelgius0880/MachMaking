@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">Match Making</string>
+    <string name="player_name_field">Joueur</string>
+
+    <string name="new_player">Nouveau joueur</string>
+    <string name="select_player">Sélectionner un joueur</string>
+    <string name="player_preference_single">Simple</string>
+    <string name="player_preference_double">Double</string>
+    <string name="player_preference_break">Pause</string>
+    <string name="player_preference_none">Peu importe</string>
+
+    <string name="go">Go</string>
+    <string name="end_match">Terminer le match</string>
+
+    <string name="match_making">Matchmaking</string>
+
+    <string name="no_player">Aucun joueur</string>
+
+    <string name="add">Ajouter</string>
+    <string name="breaks">Pause</string> <!-- Assuming this refers to game breaks, not software breaks -->
+
+    <string name="message_player_inserted">Joueur ajouté</string>
+
+    <string name="error_player_exists">Le joueur existe déjà</string>
+    <string name="error_empty_field">Le champ est vide</string>
+
+    <!-- Content Descriptions-->
+    <string name="content_description_add">Ajouter</string>
+    <string name="content_description_settings">Paramètres</string>
+
+    <string name="image_generation_racoon">Raton laveur</string>
+    <string name="image_generation_cat">Chat</string>
+    <string name="image_generation_dog">Chien</string>
+    <string name="image_generation_capybara">Capybara</string>
+    <string name="image_generation_mouse">Souris</string>
+    <string name="image_generation_bird">Oiseau</string>
+    <string name="image_generation_firefox">Renard</string> <!-- Note: image_generation_fox is also present, translated the same -->
+    <string name="image_generation_otter">Loutre</string>
+    <string name="image_generation_fox">Renard</string>
+    <string name="image_generation_panda">Panda</string>
+    
+    <string name="select_avatar">Sélectionnez un animal pour l\'image de profil</string>
+    <string name="generate">Generer</string>
+
+</resources>

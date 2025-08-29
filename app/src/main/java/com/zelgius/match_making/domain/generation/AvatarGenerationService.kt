@@ -28,8 +28,10 @@ import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.io.File
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.math.max
 
+@Singleton
 class AvatarGenerationService @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val generationRepository: ImageGenerationRepository,
@@ -39,25 +41,18 @@ class AvatarGenerationService @Inject constructor(
     private val _generationFlow = MutableSharedFlow<GenerationResult>(replay = 1)
     val generationFlow = _generationFlow.asSharedFlow()
 
-    private val _generationProgress = MutableSharedFlow<Pair<String, Float?>>(replay = 1)
+    val generationProgress = generationFlow.map {
+        when (it) {
+            is GenerationResult.Done -> it.request.name to null as Float?
+            is GenerationResult.Error -> it.request.name to null
+            is GenerationResult.Working -> it.request.name to if (it.waitingTime == 0) -1f
+            else (1 - (it.waitingTime.toFloat() / it.initialWaitingTime.toFloat()).coerceIn(
+                0f,
+                1f
+            )).takeIf { f -> !f.isNaN() }
 
-    //val generationProgress = _generationProgress.asSharedFlow()
-    val generationProgress = flow {
-        generationFlow.collect {
-            Log.d("generationProgress", "$it")
-            emit(
-                when (it) {
-                    is GenerationResult.Done -> it.request.name to null as Float?
-                    is GenerationResult.Error -> it.request.name to null
-                    is GenerationResult.Working -> it.request.name to if (it.waitingTime == 0) -1f
-                    else (1 - (it.waitingTime.toFloat() / it.initialWaitingTime.toFloat()).coerceIn(
-                        0f,
-                        1f
-                    )).takeIf { f -> !f.isNaN() }
-
-                })
         }
-    }
+    }.shareIn(coroutineScope, SharingStarted.Eagerly, replay = 0)
 
     private val queue = Channel<RunningJob>(Channel.UNLIMITED)
 
@@ -65,22 +60,6 @@ class AvatarGenerationService @Inject constructor(
         coroutineScope.launch(Dispatchers.IO) {
             queue.receiveAsFlow().collect {
                 it()
-            }
-        }
-
-        coroutineScope.launch {
-            generationFlow.collect {
-                _generationProgress.emit(
-                    when (it) {
-                        is GenerationResult.Done -> it.request.name to null as Float?
-                        is GenerationResult.Error -> it.request.name to null
-                        is GenerationResult.Working -> it.request.name to if (it.waitingTime == 0) -1f
-                        else (1 - (it.waitingTime.toFloat() / it.initialWaitingTime.toFloat()).coerceIn(
-                            0f,
-                            1f
-                        )).takeIf { f -> !f.isNaN() }
-
-                    })
             }
         }
     }

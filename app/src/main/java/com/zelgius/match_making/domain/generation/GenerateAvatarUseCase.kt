@@ -29,7 +29,7 @@ class GenerateAvatarUseCase @Inject constructor(
         }
     }
 
-    suspend fun execute(animal: Avatar, player: Player) {
+    fun execute(animal: Avatar, player: Player) {
         File(
             context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
             "${player.id}.png"
